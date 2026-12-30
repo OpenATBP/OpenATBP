@@ -100,8 +100,8 @@ public class Gunter extends UserActor {
     @Override
     public void handleKill(Actor a, JsonNode attackData) {
         super.handleKill(a, attackData);
-        if (attackData.has("spellName") && attackData.get("spellName").asText().contains("spell_2"))
-            this.shatter(a);
+        if (attackData.has("spellName")
+                && !attackData.get("spellName").asText().contains("spell_3")) this.shatter(a);
         else if (attackData.has("attackName")
                 && attackData.get("attackName").asText().contains("Basic")) this.shatter(a);
     }

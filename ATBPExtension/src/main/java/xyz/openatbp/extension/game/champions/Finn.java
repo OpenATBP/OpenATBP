@@ -60,10 +60,12 @@ public class Finn extends UserActor {
                     && finnUltRing.contains(this.getLocation())
                     && !ringBoostApplied) {
                 ringBoostApplied = true;
+                this.updateStatMenu(new String[]{"attackSpeed", "speed"});
             } else if (finnUltRing != null
                     && !finnUltRing.contains(this.getLocation())
                     && ringBoostApplied) {
                 ringBoostApplied = false;
+                this.updateStatMenu(new String[]{"attackSpeed", "speed"});
             }
         }
 
@@ -148,6 +150,19 @@ public class Finn extends UserActor {
                 furyStacks = 0;
             }
         }
+    }
+
+    @Override
+    public double getPlayerStat(String stat) {
+        if (this.ringBoostApplied) {
+            if (stat.equalsIgnoreCase("attackSpeed")) {
+                double attackSpeed = super.getPlayerStat("attackSpeed");
+                return attackSpeed - (attackSpeed * 0.2);
+            } else if (stat.equalsIgnoreCase("speed")) {
+                return super.getPlayerStat("speed") * 1.1;
+            }
+        }
+        return super.getPlayerStat(stat);
     }
 
     @Override
@@ -260,13 +275,6 @@ public class Finn extends UserActor {
                             ModifierType.MULTIPLICATIVE,
                             ModifierIntent.BUFF,
                             Q_SPEED_DURATION);
-                    effectManager.addEffect(
-                            id + "_finn_q_armor",
-                            "armor",
-                            Q_ARMOR_PERCENT,
-                            ModifierType.MULTIPLICATIVE,
-                            ModifierIntent.BUFF,
-                            Q_ARMOR_DURATION);
                     effectManager.addEffect(
                             id + "_finn_q_attack_speed",
                             "attackSpeed",
@@ -505,7 +513,7 @@ public class Finn extends UserActor {
     protected double handlePassive(Actor target, double damage) {
         if (furyTarget != null) {
             if (furyTarget.getId().equalsIgnoreCase(target.getId())) {
-                damage *= (1 + (0.2 * furyStacks));
+                damage *= (1 + (0.1 * furyStacks));
                 if (furyStacks < 3) {
                     if (furyStacks > 0)
                         ExtensionCommands.removeFx(

@@ -39,6 +39,7 @@ public class Billy extends UserActor {
     private static final int E_TICK = 200;
     private static final float E_CENTER_RING_DMG = 1.1f;
     private static final float E_RADIUS = 2.25f;
+    private static final int E_EMPOWERED_DAMAGE = 340;
 
     private int passiveUses = 0;
     private boolean jumpActive = false;
@@ -60,7 +61,7 @@ public class Billy extends UserActor {
                 List<Actor> enemies =
                         Champion.getEnemyActorsInRadius(rh, team, eLocation, E_RADIUS);
                 JsonNode spellData = this.parentExt.getAttackData(avatar, "spell3");
-                float damage = getSpellDamage(spellData, false) / 5f;
+                float damage = getSpellDamage(E_EMPOWERED_DAMAGE, false) / 5f;
 
                 for (Actor a : enemies) {
                     if (a.getActorType() != ActorType.TOWER) {

@@ -377,7 +377,7 @@ public class ChampionData {
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 15000 : 60000;
                     break;
                 case "gunter":
-                    lv10Cooldown = abilityNumber == 1 ? 9000 : abilityNumber == 2 ? 5000 : 42000;
+                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 5000 : 42000;
                     break;
                 case "hunson":
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 12000 : 45000;

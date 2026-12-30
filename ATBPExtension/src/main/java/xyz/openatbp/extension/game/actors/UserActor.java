@@ -1498,6 +1498,26 @@ public class UserActor extends Actor {
         }
     }
 
+    public int getSpellDamage(int baseDamage, boolean singleTarget){
+        try {
+            int damage = baseDamage;
+            if (ChampionData.getJunkLevel(this, "junk_2_demonic_wishing_eye") > 0) {
+                double chance = this.getPlayerStat("criticalChance") / 100d;
+                if (!singleTarget) chance /= 2d;
+                if (Math.random() < chance) {
+                    Console.debugLog("Ability crit! Chance: " + chance);
+                    damage *= 1.25;
+                    ExtensionCommands.playSound(
+                            this.parentExt, this.room, "", "sfx/sfx_map_ping", this.location);
+                }
+            }
+            return damage;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return baseDamage;
+        }
+    }
+
     public void fireMMProjectile(
             Projectile projectile, Point2D location, Point2D dest, float abilityRange) {
         double x = location.getX();
