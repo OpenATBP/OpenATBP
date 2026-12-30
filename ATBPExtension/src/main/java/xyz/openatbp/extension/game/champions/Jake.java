@@ -26,7 +26,7 @@ import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class Jake extends UserActor {
     public static final int PASSIVE_PER_TARGET_CD = 8000;
-    public static final double PASSIVE_ATTACKDAMAGE_VALUE = 0.4d;
+    public static final double PASSIVE_ATTACKDAMAGE_VALUE = 1.0d;
     public static final int PASSIVE_ROOT_DURATION = 1000;
 
     public static final int Q_STUN_DURATION = 2000;
@@ -40,7 +40,7 @@ public class Jake extends UserActor {
     public static final float W_KNOCKBACK_DIST = 3.5f;
     public static final float W_RADIUS = 3f;
 
-    public static final double E_SPEED_PERCENT = 0.2;
+    public static final double E_SPEED_PERCENT = 0.1;
     public static final int E_DURATION = 5000;
     public static final int E_STOMP_CD = 500;
 

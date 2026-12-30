@@ -36,7 +36,7 @@ public class IceKing extends UserActor {
     public static final int E_DURATION = 6000;
     public static final float E_RADIUS = 5.5f;
     public static final float Q_RANGE = 8f;
-    public static final double E_SPEED_PERCENT = 0.9;
+    public static final double E_SPEED_PERCENT = 0.6;
 
     private boolean iceShield = false;
     private long lastAbilityUsed;
@@ -122,6 +122,14 @@ public class IceKing extends UserActor {
                         JsonNode spellData = this.parentExt.getAttackData("iceking", "spell3");
                         double dmg = getSpellDamage(spellData, false) / 10d;
                         a.addToDamageQueue(this, dmg, spellData, true);
+                        a.getEffectManager()
+                                .addEffect(
+                                        a.getId() + "_iceking_e_slow",
+                                        "speed",
+                                        0.1,
+                                        ModifierType.MULTIPLICATIVE,
+                                        ModifierIntent.DEBUFF,
+                                        500);
                     }
                 }
             }

@@ -25,12 +25,12 @@ public class BubbleGum extends UserActor {
         "icon_pb_p0", "icon_pb_p1", "icon_pb_p2", "icon_pb_p3"
     };
     private static final float PASSIVE_AS_STACK_PERCENT = 0.30f;
-    public static final double PASSIVE_SLOW_PERCENT = 0.15;
+    public static final double PASSIVE_SLOW_PERCENT = 0.10;
     private static final int PASSIVE_RECHARGE_TIME = 10000;
-    private static final int PASSIVE_EFFECT_DURATION = 5000;
+    private static final int PASSIVE_EFFECT_DURATION = 2500;
     private static final int Q_CAST_DELAY = 750;
     private static final int Q_DURATION = 3000;
-    private static final int Q_SLOW_DURATION = 2000;
+    private static final int Q_SLOW_DURATION = 1000;
     private static final float Q_SLOW_VALUE_PERCENT = 0.3f;
     private static final int Q_SPEED_DURATION = 2000;
     private static final float Q_SPEED_VALUE_PERCENT = 0.4f;
@@ -511,7 +511,7 @@ public class BubbleGum extends UserActor {
             this.parentExt = BubbleGum.this.parentExt;
             this.currentHealth =
                     100
-                            + (BubbleGum.this.getPlayerStat("healthPerLevel")
+                            + ((BubbleGum.this.getPlayerStat("healthPerLevel") * 2)
                                     * (BubbleGum.this.level - 1));
             this.currentHealth +=
                     (BubbleGum.this.maxHealth
@@ -519,7 +519,7 @@ public class BubbleGum extends UserActor {
                                             .getActorStats("princessbubblegum")
                                             .get("health")
                                             .asInt())
-                            * 0.2d;
+                            * 0.5d;
             this.maxHealth = this.currentHealth;
             this.location = location;
             this.avatar = "princessbubblegum_turret";

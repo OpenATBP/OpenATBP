@@ -18,8 +18,8 @@ import xyz.openatbp.extension.game.effects.ModifierIntent;
 import xyz.openatbp.extension.game.effects.ModifierType;
 
 public class BMO extends UserActor {
-    private static final int PASSIVE_SLOW_DURATION = 2500;
-    private static final double PASSIVE_SLOW_PERCENT = 0.5f;
+    private static final int PASSIVE_SLOW_DURATION = 2000;
+    private static final double PASSIVE_SLOW_PERCENT = 0.3f;
     private static final int Q_BLIND_DURATION = 2500;
     private static final float Q_OFFSET_DISTANCE_BOTTOM = 1.5f;
     private static final float Q_OFFSET_DISTANCE_TOP = 4f;

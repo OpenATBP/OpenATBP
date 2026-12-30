@@ -18,14 +18,14 @@ import xyz.openatbp.extension.game.effects.ModifierType;
 import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class CinnamonBun extends UserActor {
-    private static final float PASSIVE_HEAL_PERCENT = 0.075f;
+    private static final float PASSIVE_HEAL_PERCENT = 0.1f;
     private static final float Q_OFFSET_DISTANCE = 1f;
     private static final float Q_SPELL_RANGE = 3f;
     private static final float W_OFFSET_DISTANCE = 0.75f;
     private static final float W_SPELL_RANGE = 7f;
     private static final int W_DURATION = 5000;
     private static final float W_SLOW_PERCENT = 0.2f;
-    private static final int W_SLOW_DURATION = 1000;
+    private static final int W_SLOW_DURATION = 2000;
     private static final int E_DURATION = 4500;
     private static final int E_TICK_DELAY = 500;
     private static final float E_SPEED_BUFF_PERCENT = 0.1f;
@@ -283,7 +283,9 @@ public class CinnamonBun extends UserActor {
                             if (isNeitherTowerNorAlly(a)
                                     && qRect.contains(a.getLocation(), a.getCollisionRadius())
                                     && a.isNotLeaping()) {
-                                double damage = getSpellDamage(spellData, true);
+                                double damage =
+                                        getSpellDamage(spellData, true)
+                                                + this.getPlayerStat("attackDamage");
                                 a.addToDamageQueue(this, damage, spellData, false);
                             }
                         }

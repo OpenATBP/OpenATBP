@@ -19,15 +19,17 @@ import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class FlamePrincess extends UserActor {
 
-    private static final int PASSIVE_COOLDOWN = 10000;
+    private static final int PASSIVE_COOLDOWN = 18000;
 
     private static final int Q_GLOBAL_COOLDOWN = 250;
-    private static final double Q_BURST_DMG_RATIO = 0.5;
+    private static final double Q_BURST_DMG_RATIO = 1.25;
     private static final int Q_BURST_RECTANGLE_LENGTH = 5;
     private static final int Q_BURST_RECTANGLE_WIDTH = 2;
 
-    public static final int W_POLY_DURATION = 3000;
+    public static final int W_POLY_DURATION = 2000;
     private static final int W_CAST_DELAY = 1000;
+    private static final int W_INITIAL_DAMAGE = 35;
+    private static final float W_INITIAL_DAMAGE_RATIO = 0.3f;
 
     private static final int E_DASH_COOLDOWN = 350;
     private static final int E_DURATION = 5000;
@@ -476,7 +478,7 @@ public class FlamePrincess extends UserActor {
 
                     lastPolymorphTime = System.currentTimeMillis();
                 }
-                double newDamage = getSpellDamage(spellData, true);
+                double newDamage = getSpellDamage(W_INITIAL_DAMAGE, W_INITIAL_DAMAGE_RATIO, true);
                 if (isNeitherTowerNorAlly(a) && a.isNotLeaping()) {
                     JsonNode attackData = parentExt.getAttackData(getAvatar(), "spell2");
                     a.addToDamageQueue(FlamePrincess.this, newDamage, attackData, false);

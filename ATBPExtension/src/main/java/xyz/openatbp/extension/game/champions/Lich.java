@@ -23,7 +23,7 @@ public class Lich extends UserActor {
     private static final int PASSIVE_DURATION = 20000;
     private static final int PASSIVE_COOLDOWN = 40000;
     private static final int Q_SPEED_DURATION = 6000;
-    private static final double Q_SPEED_PERCENT = 0.25d;
+    private static final double Q_SPEED_INCREASE = 0.3d;
     private static final int Q_DURATION = 6000;
     private static final int Q_SLOW_DURATION = 1500;
     private static final double Q_SLOW_PERCENT = 0.3d;
@@ -224,8 +224,8 @@ public class Lich extends UserActor {
                     effectManager.addEffect(
                             this.id + "_lich_q_speed",
                             "speed",
-                            Q_SPEED_PERCENT,
-                            ModifierType.MULTIPLICATIVE,
+                            Q_SPEED_INCREASE,
+                            ModifierType.ADDITIVE,
                             ModifierIntent.BUFF,
                             Q_SPEED_DURATION);
 
@@ -319,7 +319,7 @@ public class Lich extends UserActor {
                     scheduleTask(
                             abilityRunnable(ability, spellData, cooldown, gCooldown, dest),
                             castDelay);
-                } else if (this.eUses == 2) {
+                } else if (this.eUses >= 2) {
                     if (eLocation != null) {
                         ExtensionCommands.actorAnimate(
                                 this.parentExt, this.room, this.id, "idle", 100, false);
@@ -333,8 +333,8 @@ public class Lich extends UserActor {
                         if (skully != null) {
                             skully.teleport(teleportPoint);
                         }
-
-                        ExtensionCommands.removeStatusIcon(parentExt, player, "ultDuration");
+                        if (this.eUses == 2)
+                            ExtensionCommands.removeStatusIcon(parentExt, player, "ultDuration");
                         ExtensionCommands.createActorFX(
                                 parentExt,
                                 room,

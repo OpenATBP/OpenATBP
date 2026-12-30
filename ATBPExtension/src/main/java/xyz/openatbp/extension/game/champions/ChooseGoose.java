@@ -31,7 +31,7 @@ public class ChooseGoose extends UserActor {
     private static final int PASSIVE_HP_INCREASE_PER_CHEST = 10;
     private static final double PASSIVE_MAX_HP_HEAL_PERCENT = 0.25;
 
-    private static final double Q_AS_BUFF_PERCENT = 0.2;
+    private static final double Q_AS_BUFF_PERCENT = 0.4;
     private static final int Q_DURATION = 5000;
     private static final int Q_TICK_FREQUENCY = 1000;
     private static final int Q_TICK_DMG_DELAY = 250;
@@ -318,7 +318,15 @@ public class ChooseGoose extends UserActor {
 
     @Override
     public void handleKill(Actor a, JsonNode attackData) {
-        if (a.getActorType() == ActorType.PLAYER || a instanceof Bot) spawnChest(a.getLocation());
+        if (a.getActorType() == ActorType.PLAYER || a instanceof Bot) {
+            spawnChest(a.getLocation());
+            if (attackData.has("spellName")
+                    && attackData.get("spellName").asText().contains("spell_2")) {
+                this.canCast[1] = true;
+                ExtensionCommands.actorAbilityResponse(
+                        this.parentExt, this.player, "w", true, 0, 0);
+            }
+        }
         super.handleKill(a, attackData);
     }
 
@@ -841,7 +849,7 @@ public class ChooseGoose extends UserActor {
 
                     qStacks.put(target, nextStacks);
 
-                    if (currentStacks == 2) {
+                    if (currentStacks == 0) {
                         target.getEffectManager()
                                 .addEffect(
                                         target.getId() + "_goose_q_armor_debuff",

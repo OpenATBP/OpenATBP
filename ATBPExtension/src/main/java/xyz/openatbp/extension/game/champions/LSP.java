@@ -23,7 +23,7 @@ public class LSP extends UserActor {
     public static final int Q_FEAR_DURATION = 2000;
     private static final float Q_OFFSET_DISTANCE = 0.75f;
     private static final float Q_SPELL_RANGE = 7.5f;
-    public static final int W_DURATION = 4000;
+    public static final int W_DURATION = 3000;
     public static final int W_CAST_DELAY = 500;
     public static final int E_CAST_DELAY = 1250;
 

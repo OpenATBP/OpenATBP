@@ -31,8 +31,8 @@ public class MagicMan extends UserActor {
     private static final double E_ARMOR_PERCENT = 0.2d;
     private static final double E_SHIELDS_PERCENT = 0.2;
     private static final double E_SLOW_PERCENT = 0.2d;
-    private static final int E_SLOW_DURATION = 2500;
-    private static final int E_DEBUFF_DURATION = 3000;
+    private static final int E_SLOW_DURATION = 2000;
+    private static final int E_DEBUFF_DURATION = 4000;
     public static final float E_RADIUS = 4f;
     public static final double CRIT_DAMAGE_RATIO = 1.4;
 

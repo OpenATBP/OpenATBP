@@ -1500,9 +1500,13 @@ public class UserActor extends Actor {
         }
     }
 
-    public int getSpellDamage(int baseDamage, boolean singleTarget) {
+    public int getSpellDamage(int baseDamage, float spellRatio, boolean singleTarget) {
         try {
-            int damage = baseDamage;
+            int damage =
+                    (int)
+                            Math.round(
+                                    (float) baseDamage
+                                            + this.getPlayerStat("spellDamage") * spellRatio);
             if (ChampionData.getJunkLevel(this, "junk_2_demonic_wishing_eye") > 0) {
                 double chance = this.getPlayerStat("criticalChance") / 100d;
                 if (!singleTarget) chance /= 2d;

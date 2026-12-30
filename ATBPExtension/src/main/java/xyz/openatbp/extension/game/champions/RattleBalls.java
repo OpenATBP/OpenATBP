@@ -557,7 +557,7 @@ public class RattleBalls extends UserActor {
         finishQAbility(true);
         JsonNode counterAttackData = counterAttackData();
 
-        double ad = getPlayerStat("attackDamage");
+        double ad = getPlayerStat("attackDamage") * 1.5;
         double sd = getPlayerStat("spellDamage") * 0.5;
         double damage = ad + sd;
 
