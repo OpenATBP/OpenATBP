@@ -49,6 +49,7 @@ public class UserActor extends Actor {
     public static final int E_GUN_STACK_CD = 5000;
     public static final int GROB_DEVICE_SHIELD_CD = 90000;
     public static final int NIGHT_SWORD_INVIS_DUR = 2000;
+    public static final int HYBRID_ITEMS_COOLDOWN = 10000;
 
     protected User player;
     protected boolean autoAttackEnabled = false;
@@ -84,6 +85,8 @@ public class UserActor extends Actor {
     protected long lastAuto = -1;
     protected long lastSpell = -1;
     protected long fightKingExpiration = -1;
+    protected long lastFightKingUsage = -1;
+    protected long lastGauntletUsage = -1;
     protected long cosmicExpiration = -1;
     private boolean flameCloakEffectActivated = false;
     protected boolean hasGlassesPoint = false;
@@ -362,8 +365,11 @@ public class UserActor extends Actor {
 
                 if (type == AttackType.SPELL
                         && ChampionData.getJunkLevel(ua, "junk_1_fight_king_sword") > 0
-                        && fightKingExpiration != -1) {
+                        && fightKingExpiration != -1
+                        && System.currentTimeMillis()
+                                > lastFightKingUsage + HYBRID_ITEMS_COOLDOWN) {
                     newDamage *= 1.25;
+                    lastFightKingUsage = System.currentTimeMillis();
                     ua.resetFightKingStacks();
                 }
                 if (ChampionData.getJunkLevel(ua, "junk_2_peppermint_tank") > 0
@@ -1577,7 +1583,8 @@ public class UserActor extends Actor {
 
     public void setLastAuto() {
         this.lastAuto = System.currentTimeMillis();
-        if (ChampionData.getJunkLevel(this, "junk_1_fight_king_sword") > 0) {
+        if (ChampionData.getJunkLevel(this, "junk_1_fight_king_sword") > 0
+                && System.currentTimeMillis() > this.lastFightKingUsage + HYBRID_ITEMS_COOLDOWN) {
             if (this.fightKingExpiration != -1)
                 ExtensionCommands.removeStatusIcon(this.parentExt, this.player, "fight_king_icon");
             ExtensionCommands.addStatusIcon(
@@ -1597,7 +1604,8 @@ public class UserActor extends Actor {
 
     public void setLastSpell() {
         this.lastSpell = System.currentTimeMillis();
-        if (ChampionData.getJunkLevel(this, "junk_2_cosmic_gauntlet") > 0) {
+        if (ChampionData.getJunkLevel(this, "junk_2_cosmic_gauntlet") > 0
+                && System.currentTimeMillis() > this.lastGauntletUsage + HYBRID_ITEMS_COOLDOWN) {
             if (this.cosmicExpiration != -1)
                 ExtensionCommands.removeStatusIcon(
                         this.parentExt, this.player, "cosmic_gauntlet_icon");
@@ -1617,7 +1625,8 @@ public class UserActor extends Actor {
     }
 
     public boolean hasCosmicPower() {
-        return System.currentTimeMillis() < this.cosmicExpiration;
+        return System.currentTimeMillis() < this.cosmicExpiration
+                && System.currentTimeMillis() > this.lastGauntletUsage + HYBRID_ITEMS_COOLDOWN;
     }
 
     public void resetCosmicStacks() {
