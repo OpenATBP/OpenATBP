@@ -78,6 +78,7 @@ public abstract class Actor {
     protected Actor fearer;
     protected Point2D moveStartPoint;
     protected Point2D moveDestination;
+    protected Point2D moveTarget;
     protected List<Point2D> movePointsToDest;
     protected int movePointsIndex = 0;
     protected long elapsedMoveTimeMs;
@@ -109,6 +110,8 @@ public abstract class Actor {
     protected List<Actor> killedChampions = new ArrayList<>();
     private Point2D lastCheckedLocation = null;
     private int stuckTicks = 0;
+    private static final double MOVE_TARGET_EPSILON = 0.25d;
+    private static final double UNSTUCK_EDGE_CLEARANCE = 0.5d;
     protected final Random random = new Random();
     protected String lastVoiceLinePlayed = "";
     protected int voiceLineConsecutiveCount = 0;
@@ -500,6 +503,7 @@ public abstract class Actor {
         isMoving = false;
         moveStartPoint = location;
         moveDestination = location;
+        moveTarget = null;
         movePointsToDest = new ArrayList<>();
         movePointsIndex = 0;
         elapsedMoveTimeMs = 0;
@@ -592,8 +596,9 @@ public abstract class Actor {
 
         if (activeDash != null) {
             if (activeDash.canBeRedirected()) {
-                activeDash.setDest(knockbackDest);
-                startMoveTo(knockbackDest, true);
+                Point2D blockedDest = getForcedMovementDestination(knockbackDest);
+                activeDash.setDest(blockedDest);
+                startMoveTo(blockedDest, true);
             } else {
                 interruptDash(false);
             }
@@ -619,7 +624,8 @@ public abstract class Actor {
     }
 
     private void applyForcedMovement(Point2D dest, MovementState state, float speed) {
-        float finalDist = (float) location.distance(dest);
+        Point2D blockedDest = getForcedMovementDestination(dest);
+        float finalDist = (float) location.distance(blockedDest);
         int time = (int) ((finalDist / speed) * 1000);
 
         movementState = state;
@@ -634,7 +640,18 @@ public abstract class Actor {
                 },
                 time);
 
-        startMoveTo(dest, true);
+        startMoveTo(blockedDest, true);
+    }
+
+    private Point2D getForcedMovementDestination(Point2D dest) {
+        RoomHandler rh = parentExt.getRoomHandler(room.getName());
+        PathFinder pF = rh.getPathFinder();
+
+        Point2D blockedDest = pF.getIntersectionPoint(location, dest);
+        if (!pF.isPointInsideMap(blockedDest)) {
+            return pF.getMapEdgeIntersectionPoint(location, blockedDest);
+        }
+        return blockedDest;
     }
 
     public void handleCharmMovement() {
@@ -766,6 +783,7 @@ public abstract class Actor {
 
         if (movePointsToDest.isEmpty()) {
             isMoving = false;
+            moveTarget = null;
             return;
         }
 
@@ -776,11 +794,13 @@ public abstract class Actor {
         }
         if (movePointsIndex >= movePointsToDest.size()) {
             isMoving = false;
+            moveTarget = null;
             return;
         }
 
         moveStartPoint = location;
         moveDestination = movePointsToDest.get(movePointsIndex);
+        moveTarget = new Point2D.Double(endPoint.getX(), endPoint.getY());
 
         float speed = getEffectiveMoveSpeed();
         double distance = location.distance(moveDestination);
@@ -830,6 +850,7 @@ public abstract class Actor {
 
             if (movePointsToDest == null || movePointsIndex + 1 >= movePointsToDest.size()) {
                 isMoving = false;
+                moveTarget = null;
                 elapsedMoveTimeMs = 0;
                 return;
             }
@@ -848,6 +869,7 @@ public abstract class Actor {
             }
             if (dist <= 0.001) {
                 isMoving = false;
+                moveTarget = null;
                 elapsedMoveTimeMs = 0;
                 return;
             }
@@ -886,6 +908,10 @@ public abstract class Actor {
         }
     }
 
+    protected boolean isMovingToward(Point2D dest) {
+        return isMoving && moveTarget != null && moveTarget.distance(dest) <= MOVE_TARGET_EPSILON;
+    }
+
     private int findVisualTargetIndex() {
         if (movePointsToDest == null || movePointsIndex >= movePointsToDest.size() - 1) {
             return movePointsToDest.size() - 1;
@@ -922,11 +948,16 @@ public abstract class Actor {
                     RoomHandler rh = parentExt.getRoomHandler(room.getName());
                     PathFinder pF = rh.getPathFinder();
 
-                    if (!pF.isPointInsideObstacle(location) && pF.isPointInsideMap(location)) {
+                    if (pF.isPointSafelyWalkable(location, UNSTUCK_EDGE_CLEARANCE)) {
+                        stopMoving();
+                        stuckTicks = 0;
                         return;
                     }
 
-                    Console.logWarning("id: " + id + " is inside obstacle or outside the map!");
+                    Console.logWarning(
+                            "id: "
+                                    + id
+                                    + " is inside obstacle, outside the map, or too close to an obstacle edge!");
 
                     // spiral search for nearest point that is in map, not in obstacle, and 0.5+
                     // units from any edge
@@ -939,10 +970,10 @@ public abstract class Actor {
                                     new Point2D.Double(
                                             location.getX() + r * Math.cos(angle),
                                             location.getY() + r * Math.sin(angle));
-                            if (pF.isPointInsideMap(candidate)
-                                    && !pF.isPointInsideObstacle(candidate)) {
+                            if (pF.isPointSafelyWalkable(candidate, UNSTUCK_EDGE_CLEARANCE)) {
                                 Console.debugLog("Unstuck teleport dist=" + r);
                                 teleport(candidate);
+                                stuckTicks = 0;
                                 return;
                             }
                         }

@@ -60,12 +60,12 @@ public class Finn extends UserActor {
                     && finnUltRing.contains(this.getLocation())
                     && !ringBoostApplied) {
                 ringBoostApplied = true;
-                this.updateStatMenu(new String[]{"attackSpeed", "speed"});
+                this.updateStatMenu(new String[] {"attackSpeed", "speed"});
             } else if (finnUltRing != null
                     && !finnUltRing.contains(this.getLocation())
                     && ringBoostApplied) {
                 ringBoostApplied = false;
-                this.updateStatMenu(new String[]{"attackSpeed", "speed"});
+                this.updateStatMenu(new String[] {"attackSpeed", "speed"});
             }
         }
 
@@ -253,7 +253,6 @@ public class Finn extends UserActor {
                     String shieldFX = SkinData.getFinnQFX(avatar);
                     String shieldSFX = SkinData.getFinnQSFX(avatar);
                     ExtensionCommands.playSound(parentExt, room, id, shieldSFX, location);
-                    playSoundWithChance("vo/vo_finn_q", 50);
 
                     ExtensionCommands.createActorFX(
                             parentExt,
