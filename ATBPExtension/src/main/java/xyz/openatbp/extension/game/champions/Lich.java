@@ -45,8 +45,6 @@ public class Lich extends UserActor {
     private boolean disableQOnPoly = false;
     private long qStartTime = 0L;
 
-    private Map<Actor, Long> actorsWithQSlow = new HashMap<>();
-
     public Lich(User u, ATBPExtension parentExt) {
         super(u, parentExt);
         lastSkullySpawn = 0;
@@ -328,13 +326,11 @@ public class Lich extends UserActor {
 
                         RoomHandler rh = parentExt.getRoomHandler(room.getName());
                         PathFinder pf = rh.getPathFinder();
-                        Point2D teleportPoint =
-                                pf.getNonObstaclePointOrIntersection(location, eLocation);
-                        teleport(eLocation);
+                        Point2D tPoint = pf.getNonObstaclePointOrIntersection(location, eLocation);
+                        teleport(tPoint);
 
                         if (skully != null) {
-                            skully.setLocation(teleportPoint);
-                            skully.teleport(teleportPoint);
+                            skully.teleport(tPoint);
                         }
 
                         ExtensionCommands.removeStatusIcon(parentExt, player, "ultDuration");
@@ -401,17 +397,16 @@ public class Lich extends UserActor {
     }
 
     private void applySlow(Actor a) {
-        long lastProc = actorsWithQSlow.getOrDefault(a, -1L);
-
-        if (lastProc == -1
-                || System.currentTimeMillis() - lastProc > Q_SLOW_DURATION && a.isNotLeaping()) {
+        if (a == null) return;
+        if (!a.getEffectManager().hasEffect(id + "_lich_q_slow")) {
             a.getEffectManager()
                     .addState(
                             ActorState.SLOWED,
                             id + "_lich_q_slow",
                             Q_SLOW_PERCENT,
                             Q_SLOW_DURATION);
-            actorsWithQSlow.put(a, System.currentTimeMillis());
+        } else {
+            a.getEffectManager().refreshEffect(id + "_lich_q_slow");
         }
     }
 

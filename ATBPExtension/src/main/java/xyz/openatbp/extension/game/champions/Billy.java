@@ -28,7 +28,7 @@ public class Billy extends UserActor {
     private static final int W_ATTACKSPEED_DURATION = 5000;
     private static final float W_ATTACK_SPEED_PERCENT = 0.7f;
     private static final int W_SPEED_DURATION = 5000;
-    private static final float W_SPEED_PERCENT = 0.5f;
+    private static final float W_SPEED_BUFF = 0.5f;
     private static final int W_CRATER_OFFSET = 1;
     public static final float W_LEAP_SPEED = 14f;
 
@@ -106,10 +106,11 @@ public class Billy extends UserActor {
             int gCooldown,
             int castDelay,
             Point2D dest) {
-        if (this.passiveUses < 3) {
-            if (this.passiveUses != 0)
-                ExtensionCommands.removeStatusIcon(
-                        this.parentExt, this.player, "p" + this.passiveUses);
+        if (passiveUses < 3) {
+            if (passiveUses != 0) {
+                ExtensionCommands.removeStatusIcon(parentExt, player, "p" + passiveUses);
+            }
+
             this.passiveUses++;
             if (this.passiveUses != 3) {
                 ExtensionCommands.addStatusIcon(
@@ -149,8 +150,9 @@ public class Billy extends UserActor {
                                 Champion.getEnemyActorsInRadius(rh, team, location, Q_SPELL_RANGE);
                         if (!nearbyEnemyActors.isEmpty()) {
                             for (Actor a : nearbyEnemyActors) {
-                                if (rect.contains(a.getLocation(), a.getCollisionRadius())) {
-                                    if (isNeitherStructureNorAlly(a) && a.isNotLeaping()) {
+                                if (rect.contains(a.getLocation(), a.getCollisionRadius())
+                                        && a.isNotLeaping()) {
+                                    if (isNeitherStructureNorAlly(a)) {
                                         if (passiveUses == 3) {
                                             a.getEffectManager()
                                                     .addState(
@@ -164,7 +166,7 @@ public class Billy extends UserActor {
                                                 Q_KNOCKBACK_DIST,
                                                 DEFAULT_KNOCKBACK_SPEED);
                                     }
-                                    if (isNeitherTowerNorAlly(a) && a.isNotLeaping()) {
+                                    if (isNeitherTowerNorAlly(a)) {
                                         double damage = getSpellDamage(spellData, true);
                                         a.addToDamageQueue(this, damage, spellData, false);
                                     }
@@ -230,30 +232,41 @@ public class Billy extends UserActor {
                         team);
                 ExtensionCommands.actorAnimate(parentExt, room, id, "spell2", wLeapDuration, false);
                 if (passiveUses == 3) {
-                    effectManager.addEffect(
-                            this.id + "_billy_w_attack_speed",
-                            "attackSpeed",
-                            W_ATTACK_SPEED_PERCENT,
-                            ModifierType.MULTIPLICATIVE,
-                            ModifierIntent.BUFF,
-                            W_ATTACKSPEED_DURATION);
-                    effectManager.addEffect(
-                            this.id + "_billy_w_speed",
-                            "speed",
-                            W_SPEED_PERCENT,
-                            ModifierType.MULTIPLICATIVE,
-                            ModifierIntent.BUFF,
-                            W_SPEED_DURATION);
+
+                    if (effectManager.hasEffect(id + "_billy_w_attack_speed")) {
+                        effectManager.refreshEffect(id + "_billy_w_attack_speed");
+                    } else {
+                        effectManager.addEffect(
+                                this.id + "_billy_w_attack_speed",
+                                "attackSpeed",
+                                W_ATTACK_SPEED_PERCENT,
+                                ModifierType.MULTIPLICATIVE,
+                                ModifierIntent.BUFF,
+                                W_ATTACKSPEED_DURATION);
+                    }
+
+                    if (effectManager.hasEffect(id + "_billy_w_speed")) {
+                        effectManager.refreshEffect(id + "_billy_w_speed");
+                    } else {
+                        effectManager.addEffect(
+                                this.id + "_billy_w_speed",
+                                "speed",
+                                W_SPEED_BUFF,
+                                ModifierType.ADDITIVE,
+                                ModifierIntent.BUFF,
+                                W_SPEED_DURATION);
+                    }
 
                     usePassiveAbility();
                     basicAttackReset();
-                    ExtensionCommands.addStatusIcon(
+
+                    Champion.handleStatusIcon(
                             parentExt,
-                            player,
-                            "finalpassive",
-                            "billy_spell_4_short_description",
+                            this,
                             "icon_billy_passive",
+                            "billy_spell_4_short_description",
                             W_ATTACKSPEED_DURATION);
+
                     ExtensionCommands.createActorFX(
                             this.parentExt,
                             this.room,
