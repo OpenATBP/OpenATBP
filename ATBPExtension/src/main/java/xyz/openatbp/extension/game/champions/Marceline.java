@@ -509,10 +509,6 @@ public class Marceline extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (form == Form.VAMPIRE && crit) damage *= 1.25;
 
-            if (enhanceCrit()) {
-                damage *= 1.25d;
-            }
-
             if (beastWActive && form == Form.BEAST) {
                 damage *= 2;
                 double lifesteal = 1d;

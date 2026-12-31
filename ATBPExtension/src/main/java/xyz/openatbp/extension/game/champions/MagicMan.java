@@ -31,8 +31,8 @@ public class MagicMan extends UserActor {
     private static final double E_ARMOR_PERCENT = 0.2d;
     private static final double E_SHIELDS_PERCENT = 0.2;
     private static final double E_SLOW_PERCENT = 0.2d;
-    private static final int E_SLOW_DURATION = 2500;
-    private static final int E_DEBUFF_DURATION = 3000;
+    private static final int E_SLOW_DURATION = 2000;
+    private static final int E_DEBUFF_DURATION = 4000;
     public static final float E_RADIUS = 4f;
     public static final double CRIT_DAMAGE_RATIO = 1.4;
 
@@ -40,7 +40,6 @@ public class MagicMan extends UserActor {
     private boolean passiveActivated = false;
     private Point2D wLocation = null;
     private Point2D wDest = null;
-    private boolean ultStarted;
     private int eDashTime;
     private int wUses = 0;
     private MagicManClone magicManClone;
@@ -88,6 +87,10 @@ public class MagicMan extends UserActor {
             RangedAttack rangedAttack = new RangedAttack(a, passiveAttack, projectile);
             scheduleTask(rangedAttack, BASIC_ATTACK_DELAY);
         }
+    }
+
+    public void basicAttackReset() {
+        this.attackCooldown = 500;
     }
 
     @Override
@@ -164,7 +167,12 @@ public class MagicMan extends UserActor {
                     exception.printStackTrace();
                 }
                 ExtensionCommands.actorAbilityResponse(
-                        this.parentExt, this.player, "q", true, 0, gCooldown);
+                        this.parentExt,
+                        this.player,
+                        "q",
+                        true,
+                        getReducedCooldown(cooldown),
+                        gCooldown);
                 int globalCD = gCooldown + 1000;
                 scheduleTask(abilityRunnable(ability, spellData, 0, globalCD, dest), gCooldown);
                 break;
@@ -187,7 +195,7 @@ public class MagicMan extends UserActor {
                         Point2D endLocation =
                                 Champion.createLineTowards(this.wLocation, dest, 100f).getP2();
 
-                        this.wDest = pf.getIntersectionPoint(location, endLocation);
+                        this.wDest = pf.getNonObstaclePointOrIntersection(location, endLocation);
 
                         magicManClone = new MagicManClone(wLocation);
                         handler.addCompanion(this.magicManClone);
@@ -227,7 +235,7 @@ public class MagicMan extends UserActor {
                 RoomHandler rh = parentExt.getRoomHandler(room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D initialEndPoint = pf.getIntersectionPoint(location, dest);
+                Point2D initialEndPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
 
                 eDashTime = (int) ((location.distance(initialEndPoint) / E_DASH_SPEED) * 1000);
 
@@ -524,19 +532,24 @@ public class MagicMan extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (crit) {
                 damage *= CRIT_DAMAGE_RATIO;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(
                             parentExt, MagicMan.this, target, (int) damage, "basicAttack")
                     .run();
             if (this.target.getActorType() == ActorType.PLAYER) {
-                effectManager.addEffect(
-                        id + "_magic_man_passive_speed",
-                        "speed",
-                        PASSIVE_SPEED_PERCENT,
-                        ModifierType.MULTIPLICATIVE,
-                        ModifierIntent.BUFF,
-                        PASSIVE_SPEED_DURATION);
+
+                if (effectManager.hasEffect(id + "_magic_man_passive_speed")) {
+                    effectManager.refreshEffect(id + "_magic_man_passive_speed");
+                } else {
+                    effectManager.addEffect(
+                            id + "_magic_man_passive_speed",
+                            "speed",
+                            PASSIVE_SPEED_PERCENT,
+                            ModifierType.MULTIPLICATIVE,
+                            ModifierIntent.BUFF,
+                            PASSIVE_SPEED_DURATION);
+                }
+
                 if (!passiveActivated) {
                     ExtensionCommands.addStatusIcon(
                             parentExt,

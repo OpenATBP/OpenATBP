@@ -182,7 +182,6 @@ public class FinnBot extends Bot {
         String shieldFX = SkinData.getFinnQFX(avatar);
         String shieldSFX = SkinData.getFinnQSFX(avatar);
         ExtensionCommands.playSound(this.parentExt, this.room, this.id, shieldSFX, this.location);
-        playSoundWithChance("vo/vo_finn_q", 50);
         ExtensionCommands.createActorFX(
                 this.parentExt,
                 this.room,
@@ -227,7 +226,7 @@ public class FinnBot extends Bot {
         RoomHandler rh = this.parentExt.getRoomHandler(this.room.getName());
         PathFinder pf = rh.getPathFinder();
 
-        Point2D dashEndPoint = pf.getIntersectionPoint(location, destination);
+        Point2D dashEndPoint = pf.getNonObstaclePointOrIntersection(location, destination);
 
         float distance = (float) location.distance(dashEndPoint);
         int wDuration = (int) ((distance / DEFAULT_DASH_SPEED) * 1000);

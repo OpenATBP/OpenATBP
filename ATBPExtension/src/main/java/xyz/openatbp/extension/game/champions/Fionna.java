@@ -1,5 +1,6 @@
 package xyz.openatbp.extension.game.champions;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 
@@ -18,15 +19,15 @@ import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class Fionna extends UserActor {
     private static final double FIERCE_HP_DRAIN = 0.02d;
-    private static final double HP_REG_FEARLESS_PERCENT = 0.03d;
+    private static final double HP_REG_FEARLESS_PERCENT = 0.01d;
     private static final double SPEED_FIERCE_PERCENT = 0.2d;
     private static final double ATTACK_SPEED_FIERCE_PERCENT = 0.2d;
     private static final double SPELL_RESIST_FEARLESS_PERCENT = 0.3d;
     private static final int W_DURATION = 3000;
     private static final int E_DURATION = 5000;
-    public static final double PASSIVE_MAX_DMG_PERCENT = 0.6d;
-    public static final double Q_SLOW_PERCENT = 0.5;
-    public static final int Q_SLOW_DURATION = 1000;
+    public static final double PASSIVE_MAX_DMG_PERCENT = 0.4d;
+    public static final double Q_SLOW_PERCENT = 0.3;
+    public static final int Q_SLOW_DURATION = 3000;
     public static final double Q_DASH_SPEED = 15d;
 
     private enum SwordType {
@@ -244,7 +245,7 @@ public class Fionna extends UserActor {
                     RoomHandler rh = parentExt.getRoomHandler(room.getName());
                     PathFinder pf = rh.getPathFinder();
 
-                    Point2D dashPoint = pf.getIntersectionPoint(location, dest);
+                    Point2D dashPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
                     double time = location.distance(dashPoint) / Q_DASH_SPEED;
                     this.qTime = (int) (time * 1000);
 
@@ -369,8 +370,10 @@ public class Fionna extends UserActor {
 
     private double getPassiveAttackDamage(String stat) {
         double missingPHealth = 1d - this.getPHealth();
+        double multiplier = Math.round(missingPHealth / 0.15d);
+        double mod = Math.min(0.15 * multiplier, PASSIVE_MAX_DMG_PERCENT);
         double modifier = (PASSIVE_MAX_DMG_PERCENT * missingPHealth);
-        return this.getStat(stat) * modifier;
+        return this.getStat(stat) * mod;
     }
 
     private void handleSwordAnimation() {

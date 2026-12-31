@@ -371,8 +371,7 @@ public class Champion {
                 if (ua.hasBackpackItem("junk_1_numb_chucks") && ua.getStat("sp_category1") > 0) {
                     ua.handleNumbChuckStacks(target);
                 }
-
-                this.damage += (20 * ua.getCosmicStacks());
+                if (ua.hasCosmicPower()) this.damage *= 1.10;
                 ua.resetCosmicStacks();
 
                 if (canLifeSteal()) ua.handleLifeSteal();

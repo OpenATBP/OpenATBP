@@ -1,5 +1,6 @@
 package xyz.openatbp.extension.game.champions;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -16,12 +17,12 @@ import xyz.openatbp.extension.game.effects.ModifierType;
 import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class PeppermintButler extends UserActor {
-    private static final double PASSIVE_HP_REG_PERCENT = 1.5;
+    private static final double PASSIVE_HP_REG_PERCENT = 10;
     private static final int PASSIVE_TIME = 1750;
     private static final int PASSIVE_IMMUNITY_DURATION = 2000;
 
     private static final int Q_DURATION = 5000;
-    private static final int Q_STUN_DURATION = 1500;
+    private static final int Q_STUN_DURATION = 2000;
     private static final int Q_STUN_DURATION_FERAL = 2000;
     private static final int Q_BLIND_DURATION = 150;
 
@@ -89,12 +90,11 @@ public class PeppermintButler extends UserActor {
 
         if (countPassiveTimeToActivation() && timeStopped < PASSIVE_TIME && !passiveActive) {
             timeStopped += 100;
-        }
+        } else if (!countPassiveTimeToActivation()) timeStopped = 0;
 
         if (!countPassiveTimeToActivation() && passiveActive) {
             endPepPassive();
         }
-
         if (timeStopped >= PASSIVE_TIME && !passiveRunnableScheduled) {
             passiveRunnableScheduled = true;
             ExtensionCommands.actorAnimate(parentExt, room, id, "passive", 500, false);
@@ -116,6 +116,8 @@ public class PeppermintButler extends UserActor {
                                     ModifierType.MULTIPLICATIVE,
                                     ModifierIntent.BUFF,
                                     1000 * 60 * 15);
+                        } else {
+                            passiveRunnableScheduled = false;
                         }
                     };
             scheduleTask(activatePassive, PASSIVE_ACTIVATION_DELAY);
@@ -144,7 +146,7 @@ public class PeppermintButler extends UserActor {
             RoomHandler rh = parentExt.getRoomHandler(room.getName());
             PathFinder pf = rh.getPathFinder();
 
-            dashDestination = pf.getNonObstaclePointOrIntersection(location, dashDestination);
+            dashDestination = pf.getDashPoint(this, new Line2D.Float(location, dashDestination));
             double time = location.distance(dashDestination) / W_SPEED;
             dashDurationMs = (int) (time * 1000);
 
@@ -357,7 +359,7 @@ public class PeppermintButler extends UserActor {
 
     @Override
     public boolean canUseAbility(int ability) {
-        if (ultActive && (ability != 2)) return false;
+        if (ultActive) return false;
         return super.canUseAbility(ability);
     }
 

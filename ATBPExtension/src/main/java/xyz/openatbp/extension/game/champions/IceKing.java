@@ -2,6 +2,7 @@ package xyz.openatbp.extension.game.champions;
 
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +36,7 @@ public class IceKing extends UserActor {
     public static final int E_DURATION = 6000;
     public static final float E_RADIUS = 5.5f;
     public static final float Q_RANGE = 8f;
-    public static final double E_SPEED_PERCENT = 0.9;
+    public static final double E_SPEED_PERCENT = 0.6;
 
     private boolean iceShield = false;
     private long lastAbilityUsed;
@@ -121,6 +122,14 @@ public class IceKing extends UserActor {
                         JsonNode spellData = this.parentExt.getAttackData("iceking", "spell3");
                         double dmg = getSpellDamage(spellData, false) / 10d;
                         a.addToDamageQueue(this, dmg, spellData, true);
+                        a.getEffectManager()
+                                .addEffect(
+                                        a.getId() + "_iceking_e_slow",
+                                        "speed",
+                                        0.1,
+                                        ModifierType.MULTIPLICATIVE,
+                                        ModifierIntent.DEBUFF,
+                                        500);
                     }
                 }
             }
@@ -282,14 +291,13 @@ public class IceKing extends UserActor {
                 stopMoving();
                 this.canCast[0] = false;
 
-                int bound = 1;
-                String[] qVOS = new String[2];
-                qVOS[0] = SkinData.getIceKingQVO(avatar);
+                List<String> qVOS = new ArrayList<>();
+                qVOS.add(SkinData.getIceKingQVO(avatar));
                 if (!avatar.contains("queen")) {
-                    qVOS[1] = "vo/vo_ice_king_q";
-                    bound++;
+                    qVOS.add("vo/vo_ice_king_q");
                 }
-                playSoundWithChance(getRandomVoiceLine(qVOS), 50);
+                String[] arr = qVOS.toArray(new String[0]);
+                playSoundWithChance(getRandomVoiceLine(arr), 50);
                 ExtensionCommands.playSound(parentExt, room, id, "sfx_ice_king_q", location);
 
                 ExtensionCommands.actorAbilityResponse(
@@ -547,7 +555,6 @@ public class IceKing extends UserActor {
             double damage = this.attacker.getPlayerStat("attackDamage");
             if (crit) {
                 damage *= 1.25;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(parentExt, attacker, target, (int) damage, "basicAttack")
                     .run();

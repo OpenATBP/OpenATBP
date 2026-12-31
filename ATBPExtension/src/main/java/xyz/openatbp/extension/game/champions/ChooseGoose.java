@@ -31,7 +31,7 @@ public class ChooseGoose extends UserActor {
     private static final int PASSIVE_HP_INCREASE_PER_CHEST = 10;
     private static final double PASSIVE_MAX_HP_HEAL_PERCENT = 0.25;
 
-    private static final double Q_AS_BUFF_PERCENT = 0.2;
+    private static final double Q_AS_BUFF_PERCENT = 0.4;
     private static final int Q_DURATION = 5000;
     private static final int Q_TICK_FREQUENCY = 1000;
     private static final int Q_TICK_DMG_DELAY = 250;
@@ -155,7 +155,6 @@ public class ChooseGoose extends UserActor {
                 qStacks.clear();
                 stopMoving();
                 basicAttackReset();
-
                 if (!isAutoAttacking) {
                     ExtensionCommands.actorAnimate(parentExt, room, id, "spell1a", 400, false);
                 }
@@ -224,7 +223,7 @@ public class ChooseGoose extends UserActor {
                 RoomHandler rh = parentExt.getRoomHandler(room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D leapDest = pf.getNonObstaclePointOrIntersection(location, dest);
+                Point2D leapDest = pf.getDashPoint(this, new Line2D.Float(location, dest));
                 double time = location.distance(leapDest) / W_JUMP_SPEED;
                 int wTime = (int) (time * 1000);
 
@@ -260,6 +259,7 @@ public class ChooseGoose extends UserActor {
                 canCast[2] = false;
                 eStartTime = System.currentTimeMillis();
                 isEActive = true;
+                stopMoving();
 
                 eProjectileDestination = dest;
                 eSpellData = spellData;
@@ -318,7 +318,15 @@ public class ChooseGoose extends UserActor {
 
     @Override
     public void handleKill(Actor a, JsonNode attackData) {
-        if (a.getActorType() == ActorType.PLAYER || a instanceof Bot) spawnChest(a);
+        if (a.getActorType() == ActorType.PLAYER || a instanceof Bot) {
+            spawnChest(a.getLocation());
+            if (attackData.has("spellName")
+                    && attackData.get("spellName").asText().contains("spell_2")) {
+                this.canCast[1] = true;
+                ExtensionCommands.actorAbilityResponse(
+                        this.parentExt, this.player, "w", true, 0, 0);
+            }
+        }
         super.handleKill(a, attackData);
     }
 
@@ -341,7 +349,7 @@ public class ChooseGoose extends UserActor {
                     enemyWhoDied = enemy;
                 }
             }
-            if (enemyWhoDied != null) spawnChest(enemyWhoDied);
+            if (enemyWhoDied != null) spawnChest(enemyWhoDied.getLocation());
         }
     }
 
@@ -355,11 +363,10 @@ public class ChooseGoose extends UserActor {
         }
     }
 
-    private void spawnChest(Actor enemy) {
+    private void spawnChest(Point2D spawnLoc) {
         if (System.currentTimeMillis() - lastChestSpawn >= PASSIVE_COOLDOWN) {
             lastChestSpawn = System.currentTimeMillis();
 
-            Point2D enemyLocation = enemy.getLocation();
             Random random = new Random();
             double minRadius = 1; // Minimum distance from enemy
             double maxRadius = 2; // Maximum distance from enemy
@@ -368,13 +375,12 @@ public class ChooseGoose extends UserActor {
 
             Point2D randomLocation =
                     new Point2D.Double(
-                            enemyLocation.getX() + (randomDistance * Math.cos(randomAngle)),
-                            enemyLocation.getY() + (randomDistance * Math.sin(randomAngle)));
+                            spawnLoc.getX() + (randomDistance * Math.cos(randomAngle)),
+                            spawnLoc.getY() + (randomDistance * Math.sin(randomAngle)));
 
             RoomHandler rh = parentExt.getRoomHandler(room.getName());
             PathFinder pf = rh.getPathFinder();
-            Point2D chestPoint =
-                    pf.getNonObstaclePointOrIntersection(enemyLocation, randomLocation);
+            Point2D chestPoint = pf.getNonObstaclePointOrIntersection(spawnLoc, randomLocation);
 
             chest = new Chest(chestPoint, getOppositeTeam());
             rh.addCompanion(chest);
@@ -565,35 +571,36 @@ public class ChooseGoose extends UserActor {
             this.timeOfBirth = System.currentTimeMillis();
             this.actorType = ActorType.COMPANION;
             this.stats = this.initializeStats();
+            this.movementState = MovementState.IDLE;
 
             ExtensionCommands.createActor(parentExt, room, id, avatar, location, 0f, team);
 
             Runnable creationDelay =
                     () -> {
-                        ExtensionCommands.createWorldFX(
+                        ExtensionCommands.createActorFX(
                                 parentExt,
                                 room,
                                 id,
                                 "billy_passive",
-                                id + "_chestFX",
                                 CHEST_DURATION,
-                                (float) location.getX(),
-                                (float) location.getY(),
+                                id + "_chestFX",
                                 false,
-                                team,
-                                0f);
-                        ExtensionCommands.createWorldFX(
+                                "",
+                                false,
+                                false,
+                                team);
+                        ExtensionCommands.createActorFX(
                                 parentExt,
                                 room,
                                 id,
                                 "fx_aggrorange_2",
-                                id + "_chestRing",
                                 CHEST_DURATION,
-                                (float) location.getX(),
-                                (float) location.getY(),
+                                id + "_chestRing",
+                                false,
+                                "",
+                                false,
                                 true,
-                                getOppositeTeam(),
-                                0f);
+                                getOppositeTeam());
 
                         Point2D gooseLocation = ChooseGoose.this.location;
                         if (gooseLocation.distance(location) < 10) {
@@ -696,6 +703,7 @@ public class ChooseGoose extends UserActor {
         @Override
         public void update(int msRan) {
             handleDamageQueue();
+            handleMovementUpdate();
             if (dead) return;
             if (System.currentTimeMillis() - timeOfBirth >= CHEST_DURATION) {
                 die(this);
@@ -741,7 +749,7 @@ public class ChooseGoose extends UserActor {
         }
 
         private boolean isProperTarget(Actor a) {
-            return a.getActorType() == ActorType.PLAYER
+            return a.isChampion()
                     || a.getActorType() == ActorType.BASE
                     || a.getAvatar().equals("keeoth")
                     || a.getAvatar().equals("goomonster")
@@ -808,7 +816,6 @@ public class ChooseGoose extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (this.crit) {
                 damage *= 2;
-                damage = handleGrassSwordProc(damage);
             }
             if (qActive) {
                 String[] qHitSounds = {
@@ -842,7 +849,7 @@ public class ChooseGoose extends UserActor {
 
                     qStacks.put(target, nextStacks);
 
-                    if (currentStacks == 2) {
+                    if (currentStacks == 0) {
                         target.getEffectManager()
                                 .addEffect(
                                         target.getId() + "_goose_q_armor_debuff",

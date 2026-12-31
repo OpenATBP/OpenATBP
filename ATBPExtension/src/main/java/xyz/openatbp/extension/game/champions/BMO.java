@@ -3,9 +3,7 @@ package xyz.openatbp.extension.game.champions;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -20,8 +18,8 @@ import xyz.openatbp.extension.game.effects.ModifierIntent;
 import xyz.openatbp.extension.game.effects.ModifierType;
 
 public class BMO extends UserActor {
-    private static final int PASSIVE_SLOW_DURATION = 2500;
-    private static final double PASSIVE_SLOW_PERCENT = 0.5f;
+    private static final int PASSIVE_SLOW_DURATION = 2000;
+    private static final double PASSIVE_SLOW_PERCENT = 0.3f;
     private static final int Q_BLIND_DURATION = 2500;
     private static final float Q_OFFSET_DISTANCE_BOTTOM = 1.5f;
     private static final float Q_OFFSET_DISTANCE_TOP = 4f;
@@ -43,8 +41,6 @@ public class BMO extends UserActor {
     private long lastWSound = 0;
     private boolean ultSlowActive = false;
     private boolean passiveFxRemoved = false;
-
-    private Map<Actor, Long> actorsWithPassiveSlow = new HashMap<>();
 
     public BMO(User u, ATBPExtension parentExt) {
         super(u, parentExt);
@@ -350,10 +346,7 @@ public class BMO extends UserActor {
     }
 
     private void applySlow(Actor a) {
-        long lastProc = actorsWithPassiveSlow.getOrDefault(a, -1L);
-
-        if (lastProc == -1 || System.currentTimeMillis() - lastProc > PASSIVE_SLOW_DURATION) {
-            actorsWithPassiveSlow.put(a, System.currentTimeMillis());
+        if (!a.getEffectManager().hasEffect(id + "_bmo_passive_slow")) {
             a.getEffectManager()
                     .addState(
                             ActorState.SLOWED,
@@ -571,7 +564,6 @@ public class BMO extends UserActor {
             double damage = BMO.this.getPlayerStat("attackDamage");
             if (crit) {
                 damage *= 1.25;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(
                             parentExt, BMO.this, this.target, (int) damage, "basicAttack")

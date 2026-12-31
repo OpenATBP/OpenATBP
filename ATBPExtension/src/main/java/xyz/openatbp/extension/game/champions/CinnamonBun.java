@@ -1,9 +1,8 @@
 package xyz.openatbp.extension.game.champions;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -19,14 +18,14 @@ import xyz.openatbp.extension.game.effects.ModifierType;
 import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class CinnamonBun extends UserActor {
-    private static final float PASSIVE_HEAL_PERCENT = 0.075f;
+    private static final float PASSIVE_HEAL_PERCENT = 0.1f;
     private static final float Q_OFFSET_DISTANCE = 1f;
     private static final float Q_SPELL_RANGE = 3f;
     private static final float W_OFFSET_DISTANCE = 0.75f;
     private static final float W_SPELL_RANGE = 7f;
     private static final int W_DURATION = 5000;
     private static final float W_SLOW_PERCENT = 0.2f;
-    private static final int W_SLOW_DURATION = 1000;
+    private static final int W_SLOW_DURATION = 2000;
     private static final int E_DURATION = 4500;
     private static final int E_TICK_DELAY = 500;
     private static final float E_SPEED_BUFF_PERCENT = 0.1f;
@@ -40,8 +39,6 @@ public class CinnamonBun extends UserActor {
     private AbilityShape wPolygon = null;
     private long wStartTime = 0;
     private long lastUltTick = 0;
-
-    private Map<Actor, Long> actorsWithWSlow = new HashMap<>();
 
     public CinnamonBun(User u, ATBPExtension parentExt) {
         super(u, parentExt);
@@ -114,17 +111,16 @@ public class CinnamonBun extends UserActor {
                     if (isNeitherStructureNorAlly(a)
                             && wPolygon.contains(a.getLocation(), a.getCollisionRadius())
                             && a.isNotLeaping()) {
-                        long lastProc = actorsWithWSlow.getOrDefault(a, -1L);
 
-                        if (lastProc == -1
-                                || System.currentTimeMillis() - lastProc > W_SLOW_DURATION) {
-                            actorsWithWSlow.put(a, System.currentTimeMillis());
+                        if (!a.getEffectManager().hasEffect(id + "_cb_w_slow")) {
                             a.getEffectManager()
                                     .addState(
                                             ActorState.SLOWED,
                                             id + "_cb_w_slow",
                                             W_SLOW_PERCENT,
                                             W_SLOW_DURATION);
+                        } else {
+                            a.getEffectManager().refreshEffect(id + "_cb_w_slow");
                         }
                     }
                 }
@@ -287,7 +283,9 @@ public class CinnamonBun extends UserActor {
                             if (isNeitherTowerNorAlly(a)
                                     && qRect.contains(a.getLocation(), a.getCollisionRadius())
                                     && a.isNotLeaping()) {
-                                double damage = getSpellDamage(spellData, true);
+                                double damage =
+                                        getSpellDamage(spellData, true)
+                                                + this.getPlayerStat("attackDamage");
                                 a.addToDamageQueue(this, damage, spellData, false);
                             }
                         }
@@ -322,7 +320,7 @@ public class CinnamonBun extends UserActor {
                 Point2D leapDest =
                         Champion.createLineTowards(location, dest, W_SPELL_RANGE).getP2();
 
-                Point2D leapPoint = pf.getNonObstaclePointOrIntersection(location, leapDest);
+                Point2D leapPoint = pf.getDashPoint(this, new Line2D.Float(location, leapDest));
                 double time = location.distance(leapPoint) / W_DASH_SPEED;
                 int wTime = (int) (time * 1000);
 

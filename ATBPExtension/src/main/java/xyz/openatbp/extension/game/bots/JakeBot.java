@@ -514,7 +514,8 @@ public class JakeBot extends Bot {
             RoomHandler rh = parentExt.getRoomHandler(room.getName());
             PathFinder pf = rh.getPathFinder();
 
-            Point2D initialPullPoint = pf.getIntersectionPoint(victim.getLocation(), jakeBotLoc);
+            Point2D initialPullPoint =
+                    pf.getNonObstaclePointOrIntersection(victim.getLocation(), jakeBotLoc);
             Point2D finalPullPoint =
                     pf.getStoppingPoint(
                             victim.getLocation(), initialPullPoint, Q_VICTIM_SEPARATION);

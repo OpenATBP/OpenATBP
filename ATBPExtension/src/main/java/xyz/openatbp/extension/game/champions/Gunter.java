@@ -100,8 +100,8 @@ public class Gunter extends UserActor {
     @Override
     public void handleKill(Actor a, JsonNode attackData) {
         super.handleKill(a, attackData);
-        if (attackData.has("spellName") && attackData.get("spellName").asText().contains("spell_2"))
-            this.shatter(a);
+        if (attackData.has("spellName")
+                && !attackData.get("spellName").asText().contains("spell_3")) this.shatter(a);
         else if (attackData.has("attackName")
                 && attackData.get("attackName").asText().contains("Basic")) this.shatter(a);
     }
@@ -125,7 +125,7 @@ public class Gunter extends UserActor {
                 RoomHandler rh = parentExt.getRoomHandler(room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D dashPoint = pf.getIntersectionPoint(location, dest);
+                Point2D dashPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
 
                 double time = location.distance(dashPoint) / DEFAULT_DASH_SPEED;
                 qTime = (int) (time * 1000);
@@ -162,7 +162,7 @@ public class Gunter extends UserActor {
                         };
 
                 DashContext ctx =
-                        new DashContext.Builder(location, dest, (float) DEFAULT_DASH_SPEED)
+                        new DashContext.Builder(location, dashPoint, (float) DEFAULT_DASH_SPEED)
                                 .canBeRedirected(true)
                                 .triggerEndEffectOnRoot(true)
                                 .onInterrupt(this::playInterruptSoundAndIdle)

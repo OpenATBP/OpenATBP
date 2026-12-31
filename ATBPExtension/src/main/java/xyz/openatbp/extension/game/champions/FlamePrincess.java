@@ -19,15 +19,17 @@ import xyz.openatbp.extension.pathfinding.PathFinder;
 
 public class FlamePrincess extends UserActor {
 
-    private static final int PASSIVE_COOLDOWN = 10000;
+    private static final int PASSIVE_COOLDOWN = 18000;
 
     private static final int Q_GLOBAL_COOLDOWN = 250;
-    private static final double Q_BURST_DMG_RATIO = 0.5;
-    private static final int Q_BURST_RECTANGLE_LENGTH = 4;
-    private static final int Q_BURST_RECTANGLE_WIDTH = 1;
+    private static final double Q_BURST_DMG_RATIO = 1.25;
+    private static final int Q_BURST_RECTANGLE_LENGTH = 5;
+    private static final int Q_BURST_RECTANGLE_WIDTH = 2;
 
-    public static final int W_POLY_DURATION = 3000;
+    public static final int W_POLY_DURATION = 2000;
     private static final int W_CAST_DELAY = 1000;
+    private static final int W_INITIAL_DAMAGE = 35;
+    private static final float W_INITIAL_DAMAGE_RATIO = 0.3f;
 
     private static final int E_DASH_COOLDOWN = 350;
     private static final int E_DURATION = 5000;
@@ -216,6 +218,11 @@ public class FlamePrincess extends UserActor {
     }
 
     @Override
+    public void basicAttackReset() {
+        this.attackCooldown = 500;
+    }
+
+    @Override
     public void useAbility(
             int ability,
             JsonNode spellData,
@@ -369,7 +376,8 @@ public class FlamePrincess extends UserActor {
                     RoomHandler rh = parentExt.getRoomHandler(room.getName());
                     PathFinder pathFinder = rh.getPathFinder();
 
-                    Point2D dashPoint = pathFinder.getIntersectionPoint(location, dest);
+                    Point2D dashPoint =
+                            pathFinder.getDashPoint(this, new Line2D.Float(location, dest));
 
                     double time = location.distance(dashPoint) / E_DASH_SPEED;
                     dashTime = (int) (time * 1000);
@@ -470,7 +478,7 @@ public class FlamePrincess extends UserActor {
 
                     lastPolymorphTime = System.currentTimeMillis();
                 }
-                double newDamage = getSpellDamage(spellData, true);
+                double newDamage = getSpellDamage(W_INITIAL_DAMAGE, W_INITIAL_DAMAGE_RATIO, true);
                 if (isNeitherTowerNorAlly(a) && a.isNotLeaping()) {
                     JsonNode attackData = parentExt.getAttackData(getAvatar(), "spell2");
                     a.addToDamageQueue(FlamePrincess.this, newDamage, attackData, false);
@@ -558,7 +566,7 @@ public class FlamePrincess extends UserActor {
             double burstDamage = damage * Q_BURST_DMG_RATIO;
 
             List<Actor> nearbyEnemies =
-                    Champion.getEnemyActorsInRadius(handler, team, location, 10f);
+                    Champion.getEnemyActorsInRadius(handler, team, hitPoint, 10f);
 
             for (Actor actor : nearbyEnemies) {
                 if (isNeitherTowerNorAlly(actor)
@@ -601,7 +609,6 @@ public class FlamePrincess extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (crit) {
                 damage *= CRIT_DAMAGE_RATIO;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(
                             parentExt, FlamePrincess.this, target, (int) damage, "basicAttack")

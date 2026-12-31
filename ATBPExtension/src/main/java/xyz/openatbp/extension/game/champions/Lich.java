@@ -23,7 +23,7 @@ public class Lich extends UserActor {
     private static final int PASSIVE_DURATION = 20000;
     private static final int PASSIVE_COOLDOWN = 40000;
     private static final int Q_SPEED_DURATION = 6000;
-    private static final double Q_SPEED_PERCENT = 0.25d;
+    private static final double Q_SPEED_INCREASE = 0.3d;
     private static final int Q_DURATION = 6000;
     private static final int Q_SLOW_DURATION = 1500;
     private static final double Q_SLOW_PERCENT = 0.3d;
@@ -44,8 +44,6 @@ public class Lich extends UserActor {
     private long lastETickTime = 0;
     private boolean disableQOnPoly = false;
     private long qStartTime = 0L;
-
-    private Map<Actor, Long> actorsWithQSlow = new HashMap<>();
 
     public Lich(User u, ATBPExtension parentExt) {
         super(u, parentExt);
@@ -226,8 +224,8 @@ public class Lich extends UserActor {
                     effectManager.addEffect(
                             this.id + "_lich_q_speed",
                             "speed",
-                            Q_SPEED_PERCENT,
-                            ModifierType.MULTIPLICATIVE,
+                            Q_SPEED_INCREASE,
+                            ModifierType.ADDITIVE,
                             ModifierIntent.BUFF,
                             Q_SPEED_DURATION);
 
@@ -321,23 +319,23 @@ public class Lich extends UserActor {
                     scheduleTask(
                             abilityRunnable(ability, spellData, cooldown, gCooldown, dest),
                             castDelay);
-                } else if (this.eUses == 2) {
+                } else if (this.eUses >= 2) {
                     if (eLocation != null) {
+                        this.canCast[2] = true;
                         ExtensionCommands.actorAnimate(
                                 this.parentExt, this.room, this.id, "idle", 100, false);
 
                         RoomHandler rh = parentExt.getRoomHandler(room.getName());
                         PathFinder pf = rh.getPathFinder();
                         Point2D teleportPoint =
-                                pf.getNonObstaclePointOrIntersection(location, eLocation);
+                                pf.getDashPoint(this, new Line2D.Float(location, eLocation));
                         teleport(eLocation);
 
                         if (skully != null) {
-                            skully.setLocation(teleportPoint);
                             skully.teleport(teleportPoint);
                         }
-
-                        ExtensionCommands.removeStatusIcon(parentExt, player, "ultDuration");
+                        if (this.eUses == 2)
+                            ExtensionCommands.removeStatusIcon(parentExt, player, "ultDuration");
                         ExtensionCommands.createActorFX(
                                 parentExt,
                                 room,
@@ -401,17 +399,16 @@ public class Lich extends UserActor {
     }
 
     private void applySlow(Actor a) {
-        long lastProc = actorsWithQSlow.getOrDefault(a, -1L);
-
-        if (lastProc == -1
-                || System.currentTimeMillis() - lastProc > Q_SLOW_DURATION && a.isNotLeaping()) {
+        if (a == null) return;
+        if (!a.getEffectManager().hasEffect(id + "_lich_q_slow")) {
             a.getEffectManager()
                     .addState(
                             ActorState.SLOWED,
                             id + "_lich_q_slow",
                             Q_SLOW_PERCENT,
                             Q_SLOW_DURATION);
-            actorsWithQSlow.put(a, System.currentTimeMillis());
+        } else {
+            a.getEffectManager().refreshEffect(id + "_lich_q_slow");
         }
     }
 
@@ -599,9 +596,14 @@ public class Lich extends UserActor {
                         return;
                     }
                     if (!this.withinRange(this.target)
-                            && location.distance(Lich.this.location) > MIN_SKULLY_SEPARATION
+                            && (movePointsToDest == null
+                                    || movePointsToDest.isEmpty()
+                                    || movePointsToDest
+                                                    .get(movePointsToDest.size() - 1)
+                                                    .distance(target.getLocation())
+                                            >= 0.5)
                             && !this.isAutoAttacking) {
-                        startMoveTo(Lich.this.location, false);
+                        startMoveTo(target.getLocation(), false);
                     } else if (this.withinRange(this.target)) {
                         if (!this.isStopped()) this.stopMoving();
                         if (this.canAttack()) this.attack(this.target);
@@ -678,7 +680,6 @@ public class Lich extends UserActor {
             double damage = this.attacker.getPlayerStat("attackDamage");
             if (crit) {
                 damage *= 1.25;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(parentExt, attacker, target, (int) damage, "basicAttack")
                     .run();
@@ -722,6 +723,7 @@ public class Lich extends UserActor {
             victim.setCharmer(Lich.this);
             victim.getEffectManager()
                     .addState(ActorState.CHARMED, id + "_lich_w_charm", 0, W_CHARM_DURATION);
+            Lich.this.setSkullyTarget(victim);
             destroy();
         }
     }

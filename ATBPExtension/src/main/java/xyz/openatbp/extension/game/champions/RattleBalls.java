@@ -2,6 +2,7 @@ package xyz.openatbp.extension.game.champions;
 
 import static xyz.openatbp.extension.game.effects.EffectManager.DEFAULT_KNOCKBACK_SPEED;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.util.List;
 
@@ -293,7 +294,7 @@ public class RattleBalls extends UserActor {
                 DashContext ctx;
 
                 if (qUses > 1) {
-                    destination = pf.getIntersectionPoint(location, dest);
+                    destination = pf.getDashPoint(this, new Line2D.Float(location, dest));
                     ctx =
                             new DashContext.Builder(
                                             location, destination, (float) DEFAULT_DASH_SPEED)
@@ -307,7 +308,7 @@ public class RattleBalls extends UserActor {
                             AbilityShape.createRectangle(
                                     location, dest, Q_SPELL_RANGE, Q_OFFSET_DISTANCE);
                 } else {
-                    destination = pf.getNonObstaclePointOrIntersection(location, dest);
+                    destination = pf.getDashPoint(this, new Line2D.Float(location, dest));
                     ctx =
                             new DashContext.Builder(
                                             location, destination, (float) DEFAULT_DASH_SPEED)
@@ -556,7 +557,7 @@ public class RattleBalls extends UserActor {
         finishQAbility(true);
         JsonNode counterAttackData = counterAttackData();
 
-        double ad = getPlayerStat("attackDamage");
+        double ad = getPlayerStat("attackDamage") * 1.5;
         double sd = getPlayerStat("spellDamage") * 0.5;
         double damage = ad + sd;
 

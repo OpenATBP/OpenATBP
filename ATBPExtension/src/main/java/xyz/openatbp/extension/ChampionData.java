@@ -79,7 +79,7 @@ public class ChampionData {
                     stats = new double[] {0.15, 0.2, 0.25, 0.3};
                     break;
                 case "junk_2_electrode_gun":
-                    stats = new double[] {0.25, 0.3, 0.4, 0.5};
+                    stats = new double[] {0.05, 0.1, 0.2, 0.3};
                     break;
                 case "junk_2_simon_petrikovs_glasses":
                     stats = new double[] {50d, 75d, 100d, 150d};
@@ -359,31 +359,31 @@ public class ChampionData {
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 12000 : 50000;
                     break;
                 case "bmo":
-                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 11000 : 55000;
+                    lv10Cooldown = abilityNumber == 1 ? 10000 : abilityNumber == 2 ? 11000 : 55000;
                     break;
                 case "choosegoose":
-                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 12000 : 42000;
+                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 11000 : 42000;
                     break;
                 case "cinnamonbun":
-                    lv10Cooldown = abilityNumber == 1 ? 4500 : abilityNumber == 2 ? 12000 : 47000;
+                    lv10Cooldown = abilityNumber == 1 ? 4500 : abilityNumber == 2 ? 10000 : 60000;
                     break;
                 case "finn":
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 10000 : 40000;
                     break;
                 case "fionna":
-                    lv10Cooldown = abilityNumber == 1 ? 12000 : abilityNumber == 2 ? 5000 : 60000;
+                    lv10Cooldown = abilityNumber == 1 ? 12000 : abilityNumber == 2 ? 5000 : 65000;
                     break;
                 case "flame":
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 15000 : 60000;
                     break;
                 case "gunter":
-                    lv10Cooldown = abilityNumber == 1 ? 9000 : abilityNumber == 2 ? 5000 : 42000;
+                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 5000 : 42000;
                     break;
                 case "hunson":
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 12000 : 45000;
                     break;
                 case "iceking":
-                    lv10Cooldown = abilityNumber == 1 ? 9000 : abilityNumber == 2 ? 10000 : 60000;
+                    lv10Cooldown = abilityNumber == 1 ? 9000 : abilityNumber == 2 ? 16000 : 60000;
                     break;
                 case "jake":
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 12000 : 45000;
@@ -392,25 +392,25 @@ public class ChampionData {
                     lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 10000 : 47000;
                     break;
                 case "lich":
-                    lv10Cooldown = abilityNumber == 1 ? 10500 : abilityNumber == 2 ? 10000 : 45000;
+                    lv10Cooldown = abilityNumber == 1 ? 14000 : abilityNumber == 2 ? 10000 : 55000;
                     break;
                 case "lsp":
-                    lv10Cooldown = abilityNumber == 1 ? 12000 : abilityNumber == 2 ? 12000 : 30000;
+                    lv10Cooldown = abilityNumber == 1 ? 12000 : abilityNumber == 2 ? 14000 : 30000;
                     break;
                 case "magicman":
-                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 19000 : 40000;
+                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 19000 : 55000;
                     break;
                 case "marceline":
-                    lv10Cooldown = abilityNumber == 1 ? 7000 : abilityNumber == 2 ? 8000 : 19000;
+                    lv10Cooldown = abilityNumber == 1 ? 7000 : abilityNumber == 2 ? 13000 : 26000;
                     break;
                 case "neptr":
                     lv10Cooldown = abilityNumber == 1 ? 6000 : abilityNumber == 2 ? 5000 : 42000;
                     break;
                 case "peppermintbutler":
-                    lv10Cooldown = abilityNumber == 1 ? 13000 : abilityNumber == 2 ? 13000 : 40000;
+                    lv10Cooldown = abilityNumber == 1 ? 18000 : abilityNumber == 2 ? 13000 : 52000;
                     break;
                 case "princessbubblegum":
-                    lv10Cooldown = abilityNumber == 1 ? 8000 : abilityNumber == 2 ? 16000 : 60000;
+                    lv10Cooldown = abilityNumber == 1 ? 13000 : abilityNumber == 2 ? 16000 : 60000;
                     break;
                 case "rattleballs":
                     lv10Cooldown = abilityNumber == 1 ? 10000 : abilityNumber == 2 ? 14000 : 50000;
@@ -439,6 +439,18 @@ public class ChampionData {
         node.put("spellDescription", "Oof ouch owie");
         node.put("spellShortDescription", "OWW");
         node.put("spellIconImage", "junk_4_flame_cloak");
+        node.put("spellType", "SPELL");
+        return node;
+    }
+
+    public static JsonNode getBubbleGunAttackData() {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("spellName", "Bubble gun");
+        node.put(
+                "spellDescription",
+                "Bubbles proc on minions and trigger an AoE dealing 5%/10%/20%/30% of PD to surrounding enemies");
+        node.put("spellShortDescription", "Bubbles surround minions and explode to nearby enemies");
+        node.put("spellIconImage", "junk_2_electrode_gun");
         node.put("spellType", "SPELL");
         return node;
     }
