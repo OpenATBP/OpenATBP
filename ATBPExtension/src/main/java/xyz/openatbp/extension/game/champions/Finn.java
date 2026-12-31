@@ -67,6 +67,9 @@ public class Finn extends UserActor {
                 ringBoostApplied = false;
                 this.updateStatMenu(new String[] {"attackSpeed", "speed"});
             }
+        } else if (ringBoostApplied) {
+            this.ringBoostApplied = false;
+            this.updateStatMenu(new String[] {"attackSpeed", "speed"});
         }
 
         if (this.qActive && this.qStartTime + 3000 <= System.currentTimeMillis()) {

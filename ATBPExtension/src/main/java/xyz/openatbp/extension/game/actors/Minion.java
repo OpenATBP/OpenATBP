@@ -285,7 +285,36 @@ public class Minion extends Actor {
                         Console.debugLog("Increased damage from peppermint tank.");
                     }
                 }
-                // this.handleElectrodeGun(ua, a, damage, attackData);
+                if (ua.canUseBubble()) {
+                    ua.useBubble();
+                    ExtensionCommands.createActorFX(
+                            this.parentExt,
+                            this.room,
+                            this.id,
+                            "finn_shieldShatter",
+                            1000,
+                            this.id + "_bubble_gun",
+                            true,
+                            "",
+                            true,
+                            false,
+                            this.team);
+                    for (Actor act :
+                            Champion.getActorsInRadius(
+                                    this.parentExt.getRoomHandler(this.room.getName()),
+                                    this.location,
+                                    5f)) {
+                        if (!act.getId().equalsIgnoreCase(this.id) && act.getTeam() == this.team) {
+                            act.addToDamageQueue(
+                                    ua,
+                                    ua.getPlayerStat("spellDamage")
+                                            * ChampionData.getCustomJunkStat(
+                                                    ua, "junk_2_electrode_gun"),
+                                    ChampionData.getBubbleGunAttackData(),
+                                    false);
+                        }
+                    }
+                }
             }
             if (a.getActorType() == ActorType.TOWER) {
                 if (this.type == MinionType.SUPER) damage = (int) Math.round(damage * 0.25);

@@ -79,7 +79,7 @@ public class ChampionData {
                     stats = new double[] {0.15, 0.2, 0.25, 0.3};
                     break;
                 case "junk_2_electrode_gun":
-                    stats = new double[] {0.25, 0.3, 0.4, 0.5};
+                    stats = new double[] {0.05, 0.1, 0.2, 0.3};
                     break;
                 case "junk_2_simon_petrikovs_glasses":
                     stats = new double[] {50d, 75d, 100d, 150d};
@@ -439,6 +439,18 @@ public class ChampionData {
         node.put("spellDescription", "Oof ouch owie");
         node.put("spellShortDescription", "OWW");
         node.put("spellIconImage", "junk_4_flame_cloak");
+        node.put("spellType", "SPELL");
+        return node;
+    }
+
+    public static JsonNode getBubbleGunAttackData() {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        node.put("spellName", "Bubble gun");
+        node.put(
+                "spellDescription",
+                "Bubbles proc on minions and trigger an AoE dealing 5%/10%/20%/30% of PD to surrounding enemies");
+        node.put("spellShortDescription", "Bubbles surround minions and explode to nearby enemies");
+        node.put("spellIconImage", "junk_2_electrode_gun");
         node.put("spellType", "SPELL");
         return node;
     }

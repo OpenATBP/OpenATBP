@@ -170,7 +170,9 @@ public class Billy extends UserActor {
                                                 DEFAULT_KNOCKBACK_SPEED);
                                     }
                                     if (isNeitherTowerNorAlly(a)) {
-                                        double damage = getSpellDamage(spellData, true);
+                                        double damage =
+                                                getSpellDamage(spellData, true)
+                                                        + this.getPlayerStat("attackDamage");
                                         a.addToDamageQueue(this, damage, spellData, false);
                                     }
                                 }
@@ -370,7 +372,11 @@ public class Billy extends UserActor {
                     for (Actor a : Champion.getActorsInRadius(handler, location, 2f)) {
                         if (isNeitherTowerNorAlly(a) && a.isNotLeaping()) {
                             a.addToDamageQueue(
-                                    Billy.this, getSpellDamage(spellData, true), spellData, false);
+                                    Billy.this,
+                                    getSpellDamage(spellData, true)
+                                            + Billy.this.getPlayerStat("attackDamage"),
+                                    spellData,
+                                    false);
                         }
                     }
                 }

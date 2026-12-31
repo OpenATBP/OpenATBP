@@ -379,7 +379,6 @@ public abstract class Bot extends Actor {
 
     @Override
     public boolean damaged(Actor a, int damage, JsonNode attackData) {
-        handleElectrodeGun(a, attackData);
 
         AttackType type = getAttackType(attackData);
         handleDamageTakenStat(type, damage);

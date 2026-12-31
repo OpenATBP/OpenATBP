@@ -90,12 +90,11 @@ public class PeppermintButler extends UserActor {
 
         if (countPassiveTimeToActivation() && timeStopped < PASSIVE_TIME && !passiveActive) {
             timeStopped += 100;
-        }
+        } else if (!countPassiveTimeToActivation()) timeStopped = 0;
 
         if (!countPassiveTimeToActivation() && passiveActive) {
             endPepPassive();
         }
-
         if (timeStopped >= PASSIVE_TIME && !passiveRunnableScheduled) {
             passiveRunnableScheduled = true;
             ExtensionCommands.actorAnimate(parentExt, room, id, "passive", 500, false);
@@ -117,6 +116,8 @@ public class PeppermintButler extends UserActor {
                                     ModifierType.MULTIPLICATIVE,
                                     ModifierIntent.BUFF,
                                     1000 * 60 * 15);
+                        } else {
+                            passiveRunnableScheduled = false;
                         }
                     };
             scheduleTask(activatePassive, PASSIVE_ACTIVATION_DELAY);

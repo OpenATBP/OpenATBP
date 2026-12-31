@@ -93,6 +93,7 @@ public class UserActor extends Actor {
     protected Long lastSaiProcTime = 0L;
     protected Long lastZeldronBuff = 0L;
     protected Long lastRoboEffect = 0L;
+    protected long lastBubbleUsage = -1;
     protected HashMap<UserActor, Integer> simonGlassesBuffProviders = new HashMap<>(2);
     protected int eGunStacks = 0;
     protected Long lastEGunStack = 0L;
@@ -332,8 +333,6 @@ public class UserActor extends Actor {
                                     ROBO_SLOW_DURATION);
                 }
             }
-
-            handleElectrodeGun(a, attackData);
             preventStealth();
 
             AttackType type = this.getAttackType(attackData);
@@ -368,7 +367,7 @@ public class UserActor extends Actor {
                         && fightKingExpiration != -1
                         && System.currentTimeMillis()
                                 > lastFightKingUsage + HYBRID_ITEMS_COOLDOWN) {
-                    newDamage *= 1.25;
+                    newDamage *= 1.10;
                     lastFightKingUsage = System.currentTimeMillis();
                     ua.resetFightKingStacks();
                 }
@@ -1622,6 +1621,18 @@ public class UserActor extends Actor {
                     "junk_2_cosmic_gauntlet",
                     (int) ChampionData.getCustomJunkStat(this, "junk_2_cosmic_gauntlet"));
         }
+    }
+
+    public boolean canUseBubble() {
+        if (ChampionData.getJunkLevel(this, "junk_2_electrode_gun") <= 0) return false;
+        int cooldown =
+                5000 - (1000 * (ChampionData.getJunkLevel(this, "junk_2_electrode_gun") - 1));
+        Console.logWarning("Bubble cooldown: " + cooldown);
+        return System.currentTimeMillis() > this.lastBubbleUsage + cooldown;
+    }
+
+    public void useBubble() {
+        this.lastBubbleUsage = System.currentTimeMillis();
     }
 
     public boolean hasCosmicPower() {

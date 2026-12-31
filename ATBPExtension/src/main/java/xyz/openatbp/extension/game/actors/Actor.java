@@ -1222,6 +1222,7 @@ public abstract class Actor {
 
     public abstract void handleKill(Actor a, JsonNode attackData);
 
+    @Deprecated
     public void handleElectrodeGun(Actor attacker, JsonNode attackData) {
         AttackType type = getAttackType(attackData);
         if (attacker instanceof UserActor && type == AttackType.SPELL) {
