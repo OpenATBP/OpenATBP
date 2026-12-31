@@ -1627,7 +1627,6 @@ public class UserActor extends Actor {
         if (ChampionData.getJunkLevel(this, "junk_2_electrode_gun") <= 0) return false;
         int cooldown =
                 5000 - (1000 * (ChampionData.getJunkLevel(this, "junk_2_electrode_gun") - 1));
-        Console.logWarning("Bubble cooldown: " + cooldown);
         return System.currentTimeMillis() > this.lastBubbleUsage + cooldown;
     }
 
