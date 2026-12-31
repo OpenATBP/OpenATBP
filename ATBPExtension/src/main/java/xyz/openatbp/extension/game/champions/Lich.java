@@ -321,6 +321,7 @@ public class Lich extends UserActor {
                             castDelay);
                 } else if (this.eUses >= 2) {
                     if (eLocation != null) {
+                        this.canCast[2] = true;
                         ExtensionCommands.actorAnimate(
                                 this.parentExt, this.room, this.id, "idle", 100, false);
 
